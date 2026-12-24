@@ -32,27 +32,40 @@ class RemoteClient(
     @Volatile private var imeCounter = 0
     @Volatile private var fieldCounter = 0
 
-    /** callback গুলো background thread থেকে আসে। */
+    /** সংযোগ কেটে গেলে নিজে থেকেই আবার জোড়া লাগায়। callback গুলো background thread থেকে আসে। */
     fun connect() {
         thread(name = "rtx-remote") {
-            var reason = "সংযোগ বন্ধ হয়েছে"
-            try {
-                val s = certs.openSocket(host, 6466)
-                socket = s
-                if (closed) return@thread
-                if (!certs.matches(host, certs.serverCertificate(s))) {
-                    certs.forget(host)
-                    throw IOException("টিভির পরিচয় বদলেছে, আবার পেয়ার করুন")
+            while (!closed) {
+                var reason = "সংযোগ কেটে গেছে"
+                var retry = true
+                try {
+                    val s = certs.openSocket(host, 6466)
+                    socket = s
+                    if (closed) {
+                        s.close()
+                        break
+                    }
+                    if (!certs.matches(host, certs.serverCertificate(s))) {
+                        certs.forget(host)
+                        retry = false
+                        throw IOException("টিভির পরিচয় বদলেছে, আবার পেয়ার করুন")
+                    }
+                    while (!closed) {
+                        val message = RemoteMessage.parseDelimitedFrom(s.inputStream) ?: break
+                        handle(message)
+                    }
+                } catch (e: Exception) {
+                    reason = e.message ?: reason
+                } finally {
+                    runCatching { socket?.close() }
                 }
-                while (!closed) {
-                    val message = RemoteMessage.parseDelimitedFrom(s.inputStream) ?: break
-                    handle(message)
+                if (closed) break
+                if (!retry) {
+                    onClosed(reason)
+                    break
                 }
-            } catch (e: Exception) {
-                reason = e.message ?: reason
-            } finally {
-                runCatching { socket?.close() }
-                if (!closed) onClosed(reason)
+                onClosed("আবার কানেক্ট হচ্ছে…")
+                runCatching { Thread.sleep(2000) }
             }
         }
     }
