@@ -98,7 +98,7 @@ class GoogleTvController(
             Btn.OK -> KeyEvent.KEYCODE_DPAD_CENTER
             Btn.BACK -> KeyEvent.KEYCODE_BACK
             Btn.HOME -> KeyEvent.KEYCODE_HOME
-            Btn.MENU -> KeyEvent.KEYCODE_MENU
+            Btn.MENU -> KeyEvent.KEYCODE_SETTINGS // Google TV সাধারণ MENU key মানে না
             Btn.POWER -> KeyEvent.KEYCODE_POWER
             Btn.VOL_UP -> KeyEvent.KEYCODE_VOLUME_UP
             Btn.VOL_DOWN -> KeyEvent.KEYCODE_VOLUME_DOWN
