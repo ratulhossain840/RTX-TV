@@ -1,0 +1,12 @@
+<!--
+  File: ic_launcher_background.xml
+  Path: RTX-TV/app/src/main/res/drawable/ic_launcher_background.xml
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="315"
+        android:startColor="#0A1A3F"
+        android:centerColor="#06102A"
+        android:endColor="#02040D" />
+</shape>
