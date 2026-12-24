@@ -25,11 +25,11 @@
             android:layout_margin="5dp"
             android:background="@drawable/glass_button"
             android:gravity="center"
-            android:textSize="24sp"
+            android:textSize="16sp"
             android:textStyle="bold"
             android:clickable="true"
             android:focusable="true"
-            android:text="⏻" />
+            android:text="পাওয়ার" />
         <TextView
             android:id="@+id/btnVoice"
             android:layout_width="0dp"
