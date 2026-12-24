@@ -37,6 +37,15 @@ class LgClient(
     private var pairingType = "PIN"
     private var pinSent = false
     @Volatile private var closed = false
+    private val reconnect = Runnable { if (!closed) connect() }
+
+    private fun retryLater() {
+        ui {
+            listener.onStatus("আবার কানেক্ট হচ্ছে…")
+            main.removeCallbacks(reconnect)
+            main.postDelayed(reconnect, 3000)
+        }
+    }
 
     private fun ui(block: () -> Unit) {
         main.post { if (!closed) block() }
@@ -48,6 +57,8 @@ class LgClient(
         pinSent = false
         socket?.cancel()
         pointer?.cancel()
+        pointer = null
+        main.removeCallbacks(reconnect)
         listener.onStatus("LG টিভিতে কানেক্ট হচ্ছে…")
         open("wss://$host:3001", true)
     }
@@ -78,11 +89,15 @@ class LgClient(
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                 if (closed || webSocket !== socket) return
                 if (!opened && canFallback) ui { open("ws://$host:3000", false) }
-                else ui { listener.onStatus("সংযোগ হয়নি: ${t.message}") }
+                else retryLater()
+            }
+
+            override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
+                webSocket.close(1000, null)
             }
 
             override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
-                if (webSocket === socket) ui { listener.onStatus("সংযোগ বন্ধ হয়েছে") }
+                if (webSocket === socket) retryLater()
             }
         })
     }
@@ -136,7 +151,7 @@ class LgClient(
                         }
 
                         override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-                            ui { listener.onStatus("বাটন সংযোগ বন্ধ: ${t.message}") }
+                            if (webSocket === pointer) retryLater()
                         }
                     })
             }
@@ -194,6 +209,7 @@ class LgClient(
 
     override fun close() {
         closed = true
+        main.removeCallbacks(reconnect)
         pointer?.close(1000, null)
         socket?.close(1000, null)
     }
