@@ -3,8 +3,11 @@
 
 package com.rtx.tv
 
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.Build
@@ -28,6 +31,7 @@ class RemoteActivity : AppCompatActivity(), TvListener {
     private lateinit var status: TextView
     private lateinit var input: EditText
     private var wifiLock: WifiManager.WifiLock? = null
+    private var pulse: ObjectAnimator? = null
 
     private val voice = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         val words = it.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
@@ -141,11 +145,22 @@ class RemoteActivity : AppCompatActivity(), TvListener {
     }
 
     override fun onStatus(message: String) {
+        pulse?.cancel()
+        status.alpha = 1f
+        status.setTextColor(Color.parseColor("#00E5FF"))
         status.text = "$message\n(আবার কানেক্ট করতে এখানে চাপুন)"
     }
 
     override fun onConnected() {
         status.text = "✅ কানেক্ট হয়েছে"
+        status.setTextColor(Color.parseColor("#00FF88"))
+        pulse?.cancel()
+        pulse = ObjectAnimator.ofFloat(status, View.ALPHA, 1f, 0.45f).apply {
+            duration = 900
+            repeatCount = ValueAnimator.INFINITE
+            repeatMode = ValueAnimator.REVERSE
+            start()
+        }
     }
 
     override fun onNeedCode() {
@@ -170,6 +185,7 @@ class RemoteActivity : AppCompatActivity(), TvListener {
     }
 
     override fun onDestroy() {
+        pulse?.cancel()
         if (::tv.isInitialized) tv.close()
         wifiLock?.let { if (it.isHeld) it.release() }
         super.onDestroy()
