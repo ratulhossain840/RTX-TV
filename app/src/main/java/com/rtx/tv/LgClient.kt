@@ -34,6 +34,8 @@ class LgClient(
     private var pointer: WebSocket? = null
     private var nextId = 0
     private var playing = true
+    private var pairingType = "PIN"
+    private var pinSent = false
     @Volatile private var closed = false
 
     private fun ui(block: () -> Unit) {
@@ -42,6 +44,8 @@ class LgClient(
 
     override fun connect() {
         closed = false
+        pairingType = "PIN"
+        pinSent = false
         socket?.cancel()
         pointer?.cancel()
         listener.onStatus("LG টিভিতে কানেক্ট হচ্ছে…")
@@ -91,7 +95,7 @@ class LgClient(
             "READ_CURRENT_CHANNEL", "SEARCH"))
         val payload = JSONObject()
             .put("forcePairing", false)
-            .put("pairingType", "PROMPT")
+            .put("pairingType", pairingType)
             .put("manifest", JSONObject().put("manifestVersion", 1).put("permissions", permissions))
         prefs.getString("lgkey_$host", null)?.let { payload.put("client-key", it) }
         return JSONObject().put("type", "register").put("id", "register")
@@ -105,9 +109,19 @@ class LgClient(
                 prefs.edit().putString("lgkey_$host", payload.optString("client-key")).apply()
                 request("ssap://com.webos.service.networkinput/getPointerInputSocket", id = "pointer")
             }
-            message.optString("id") == "register" && message.optString("type") == "error" ->
-                ui { listener.onStatus("টিভি অনুমতি দেয়নি: ${message.optString("error")}") }
-            payload.optString("pairingType") == "PROMPT" ->
+            message.optString("type") == "error" &&
+                (message.optString("id") == "register" || message.optString("id") == "setpin") -> {
+                if (pairingType == "PIN" && !pinSent) {
+                    // পুরনো টিভি PIN না মানলে Accept পদ্ধতিতে চেষ্টা
+                    pairingType = "PROMPT"
+                    webSocket.send(registerMessage())
+                } else {
+                    ui { listener.onStatus("পেয়ারিং হয়নি: ${message.optString("error")}") }
+                }
+            }
+            message.optString("id") == "register" && payload.optString("pairingType") == "PIN" ->
+                ui { listener.onNeedCode() }
+            message.optString("id") == "register" && payload.optString("pairingType") == "PROMPT" ->
                 ui { listener.onStatus("টিভিতে Accept / হ্যাঁ চাপুন") }
             message.optString("id") == "pointer" -> {
                 val path = payload.optString("socketPath")
@@ -133,6 +147,12 @@ class LgClient(
         val message = JSONObject().put("type", "request").put("id", id).put("uri", uri)
         if (payload != null) message.put("payload", payload)
         socket?.send(message.toString())
+    }
+
+    /** টিভিতে দেখানো PIN ফোন থেকে পাঠায়, রিমোট লাগে না। */
+    override fun submitCode(code: String) {
+        pinSent = true
+        request("ssap://pairing/setPin", JSONObject().put("pin", code.trim()), id = "setpin")
     }
 
     override fun press(button: Btn) {
