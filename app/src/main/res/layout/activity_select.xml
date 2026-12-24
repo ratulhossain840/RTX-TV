@@ -1,0 +1,134 @@
+<!--
+  File: activity_select.xml
+  Path: RTX-TV/app/src/main/res/layout/activity_select.xml
+-->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/neon_bg"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="14dp">
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="36dp"
+        android:gravity="center"
+        android:textColor="@color/text_main"
+        android:textSize="44sp"
+        android:textStyle="bold"
+        android:shadowColor="#00D5FF"
+        android:shadowRadius="24"
+        android:text="RTX TV" />
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center"
+        android:textColor="@color/neon_soft"
+        android:textSize="16sp"
+        android:layout_marginBottom="24dp"
+        android:text="আপনার টিভি বেছে নিন" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+        <TextView
+            android:id="@+id/cardVision"
+            android:layout_width="0dp"
+            android:layout_height="130dp"
+            android:layout_weight="1"
+            android:layout_margin="5dp"
+            android:background="@drawable/glass_button"
+            android:gravity="center"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:clickable="true"
+            android:focusable="true"
+            android:text="📺\nVision TV" />
+        <TextView
+            android:id="@+id/cardLg"
+            android:layout_width="0dp"
+            android:layout_height="130dp"
+            android:layout_weight="1"
+            android:layout_margin="5dp"
+            android:background="@drawable/glass_button"
+            android:gravity="center"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:clickable="true"
+            android:focusable="true"
+            android:text="🖥️\nLG TV" />
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/panelConnect"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="28dp"
+        android:orientation="vertical"
+        android:visibility="gone">
+    <TextView
+        android:id="@+id/txtSelected"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="0dp"
+        android:gravity="center"
+        android:textColor="@color/neon_blue"
+        android:textSize="18sp"
+        android:text="" />
+    <EditText
+        android:id="@+id/editIp"
+        android:layout_width="match_parent"
+        android:layout_height="54dp"
+        android:layout_margin="5dp"
+        android:background="@drawable/glass_button"
+        android:gravity="center"
+        android:hint="টিভির IP (যেমন 192.168.0.105)"
+        android:textColorHint="#887DEBFF"
+        android:textColor="@color/text_main"
+        android:inputType="text" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+        <TextView
+            android:id="@+id/btnFind"
+            android:layout_width="0dp"
+            android:layout_height="58dp"
+            android:layout_weight="1"
+            android:layout_margin="5dp"
+            android:background="@drawable/glass_button"
+            android:gravity="center"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:clickable="true"
+            android:focusable="true"
+            android:text="টিভি খুঁজুন" />
+    </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+        <TextView
+            android:id="@+id/btnConnect"
+            android:layout_width="0dp"
+            android:layout_height="64dp"
+            android:layout_weight="1"
+            android:layout_margin="5dp"
+            android:background="@drawable/glass_button"
+            android:gravity="center"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:clickable="true"
+            android:focusable="true"
+            android:shadowColor="#00D5FF"
+            android:shadowRadius="18"
+            android:text="⚡ কানেক্ট করুন" />
+    </LinearLayout>
+    </LinearLayout>
+    </LinearLayout>
+</ScrollView>
