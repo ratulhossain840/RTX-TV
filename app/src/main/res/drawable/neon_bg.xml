@@ -5,13 +5,13 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape>
-            <gradient android:angle="315" android:startColor="#0A1C45" android:centerColor="#050C22" android:endColor="#010208" />
+            <gradient android:angle="315" android:startColor="#07103A" android:centerColor="#02030F" android:endColor="#12062E" />
         </shape>
     </item>
     <item>
         <shape>
             <gradient android:type="radial" android:gradientRadius="320dp" android:centerX="0.5" android:centerY="0.12"
-                android:startColor="#4000A6FF" android:endColor="#0000A6FF" />
+                android:startColor="#66A93BFF" android:endColor="#00A93BFF" />
         </shape>
     </item>
 </layer-list>
