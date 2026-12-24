@@ -106,7 +106,7 @@ class RemoteActivity : AppCompatActivity(), TvListener {
     }
 
     override fun onNeedCode() {
-        val field = EditText(this).apply { hint = "যেমন: A1B2C3" }
+        val field = EditText(this).apply { hint = "টিভিতে যে কোড দেখছেন" }
         AlertDialog.Builder(this)
             .setTitle("টিভিতে দেখানো কোডটি লিখুন")
             .setView(field)
