@@ -32,12 +32,13 @@ class CertStore(context: Context) {
     private val file = File(context.filesDir, "rtx_client.p12")
     private val prefs = context.getSharedPreferences("rtx_tv", Context.MODE_PRIVATE)
     private val password = "rtxtv".toCharArray()
-    private val keyStore: KeyStore by lazy { loadOrCreate() }
+    // একবার পড়া চাবি মনে রাখা হয়, তাই পরের কানেক্ট দ্রুত
+    private val keyStore: KeyStore
+        get() = synchronized(lock) { cached ?: loadOrCreate().also { cached = it } }
 
     val clientCertificate: X509Certificate
         get() = keyStore.getCertificate(ALIAS) as X509Certificate
 
-    @Synchronized
     private fun loadOrCreate(): KeyStore {
         val ks = KeyStore.getInstance("PKCS12")
         if (file.exists()) {
@@ -85,6 +86,8 @@ class CertStore(context: Context) {
         try {
             socket.connect(InetSocketAddress(host, port), 5000)
             socket.soTimeout = 20000
+            socket.tcpNoDelay = true // বাটনের ছোট বার্তা সাথে সাথে যায়
+            socket.keepAlive = true
             socket.startHandshake()
         } catch (e: Exception) {
             socket.close()
@@ -114,6 +117,8 @@ class CertStore(context: Context) {
             .joinToString("") { "%02x".format(it) }
 
     private companion object {
+        val lock = Any()
+        @Volatile var cached: KeyStore? = null
         const val ALIAS = "rtx"
         const val DAY = 86_400_000L
     }
