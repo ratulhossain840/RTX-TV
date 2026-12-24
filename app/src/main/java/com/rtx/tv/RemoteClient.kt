@@ -35,12 +35,14 @@ class RemoteClient(
     /** সংযোগ কেটে গেলে নিজে থেকেই আবার জোড়া লাগায়। callback গুলো background thread থেকে আসে। */
     fun connect() {
         thread(name = "rtx-remote") {
+            var failures = 0
             while (!closed) {
                 var reason = "সংযোগ কেটে গেছে"
                 var retry = true
                 try {
                     val s = certs.openSocket(host, 6466)
                     socket = s
+                    s.soTimeout = 40000
                     if (closed) {
                         s.close()
                         break
@@ -53,6 +55,7 @@ class RemoteClient(
                     while (!closed) {
                         val message = RemoteMessage.parseDelimitedFrom(s.inputStream) ?: break
                         handle(message)
+                        failures = 0
                     }
                 } catch (e: Exception) {
                     reason = e.message ?: reason
@@ -64,8 +67,10 @@ class RemoteClient(
                     onClosed(reason)
                     break
                 }
-                onClosed("আবার কানেক্ট হচ্ছে…")
-                runCatching { Thread.sleep(2000) }
+                // এক-দুবারের ছোট বিচ্ছেদ চুপচাপ জোড়া লাগে
+                failures++
+                if (failures >= 3) onClosed("আবার কানেক্ট হচ্ছে… ($reason)")
+                runCatching { Thread.sleep(if (failures == 1) 200L else 2000L) }
             }
         }
     }
@@ -109,9 +114,17 @@ class RemoteClient(
             RemoteKeyInject.newBuilder().setKeyCode(keyCode).setDirection(direction)))
     }
 
-    /** টিভিতে কোনো লেখার ঘর খোলা থাকলে সেখানে লেখা যায়। */
+    /** টিভিতে লেখার ঘর খোলা থাকতে হবে। ইংরেজি অক্ষর key হিসেবে যায়, অন্য ভাষা IME দিয়ে। */
     fun text(value: String) {
         if (value.isEmpty()) return
+        val keys = value.map { keyFor(it) }
+        if (keys.all { it != null }) {
+            keys.forEach {
+                key(it!!)
+                if (!sender.isShutdown) sender.execute { runCatching { Thread.sleep(30) } }
+            }
+            return
+        }
         val position = value.length - 1
         send(RemoteMessage.newBuilder().setRemoteImeBatchEdit(
             RemoteImeBatchEdit.newBuilder()
@@ -120,6 +133,18 @@ class RemoteClient(
                 .addEditInfo(RemoteEditInfo.newBuilder().setInsert(1).setTextFieldStatus(
                     RemoteImeObject.newBuilder()
                         .setStart(position).setEnd(position).setValue(value)))))
+    }
+
+    private fun keyFor(char: Char): Int? = when (val c = char.lowercaseChar()) {
+        in 'a'..'z' -> KeyEvent.KEYCODE_A + (c - 'a')
+        in '0'..'9' -> KeyEvent.KEYCODE_0 + (c - '0')
+        ' ' -> KeyEvent.KEYCODE_SPACE
+        '.' -> KeyEvent.KEYCODE_PERIOD
+        ',' -> KeyEvent.KEYCODE_COMMA
+        '-' -> KeyEvent.KEYCODE_MINUS
+        '@' -> KeyEvent.KEYCODE_AT
+        '/' -> KeyEvent.KEYCODE_SLASH
+        else -> null
     }
 
     fun enter() = key(KeyEvent.KEYCODE_ENTER)
