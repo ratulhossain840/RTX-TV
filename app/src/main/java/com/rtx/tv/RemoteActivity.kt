@@ -3,7 +3,11 @@
 
 package com.rtx.tv
 
+import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.net.wifi.WifiManager
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.text.InputType
@@ -23,6 +27,7 @@ class RemoteActivity : AppCompatActivity(), TvListener {
     private lateinit var tv: TvController
     private lateinit var status: TextView
     private lateinit var input: EditText
+    private var wifiLock: WifiManager.WifiLock? = null
 
     private val voice = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         val words = it.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
@@ -60,6 +65,10 @@ class RemoteActivity : AppCompatActivity(), TvListener {
         onTap(R.id.btnVoice) { listen() }
         onTap(R.id.btnCast) { openCast() }
         status.setOnClickListener { tv.connect() }
+        onTap(R.id.btnSettings) { finish() } // অন্য টিভি বেছে নেওয়া
+
+        Neon.apply(this)
+        lockWifi()
 
         tv.connect()
     }
@@ -97,8 +106,38 @@ class RemoteActivity : AppCompatActivity(), TvListener {
     }
 
     private fun openCast() {
-        runCatching { startActivity(Intent(Settings.ACTION_CAST_SETTINGS)) }
-            .onFailure { toast("ফোনের Quick Settings থেকে Cast / Screen Share চালু করুন") }
+        AlertDialog.Builder(this)
+            .setTitle("কাস্ট")
+            .setItems(arrayOf("ফোনের স্ক্রিন টিভিতে দেখান", "Google Home দিয়ে কাস্ট")) { _, which ->
+                if (which == 0) mirrorScreen() else openGoogleHome()
+            }
+            .show()
+    }
+
+    // ফোন ভেদে কাস্টের পেজ আলাদা, তাই একে একে চেষ্টা
+    private fun mirrorScreen() {
+        val actions = listOf(
+            "com.samsung.wfd.LAUNCH_WFD_PICKER_DLG",
+            Settings.ACTION_CAST_SETTINGS,
+            "android.settings.WIFI_DISPLAY_SETTINGS")
+        val opened = actions.any { runCatching { startActivity(Intent(it)) }.isSuccess }
+        if (!opened) toast("ফোনের Quick Settings থেকে Screen Cast চালু করুন")
+    }
+
+    private fun openGoogleHome() {
+        val id = "com.google.android.apps.chromecast.app"
+        val home = packageManager.getLaunchIntentForPackage(id)
+            ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$id"))
+        runCatching { startActivity(home) }.onFailure { toast("Google Home খোলা গেল না") }
+    }
+
+    /** রিমোট খোলা থাকলে WiFi যেন ঘুমিয়ে না পড়ে। */
+    private fun lockWifi() {
+        val wifi = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+        @Suppress("DEPRECATION")
+        val mode = if (Build.VERSION.SDK_INT >= 29) WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+                   else WifiManager.WIFI_MODE_FULL_HIGH_PERF
+        wifiLock = wifi.createWifiLock(mode, "rtx-remote").apply { acquire() }
     }
 
     override fun onStatus(message: String) {
@@ -132,6 +171,7 @@ class RemoteActivity : AppCompatActivity(), TvListener {
 
     override fun onDestroy() {
         if (::tv.isInitialized) tv.close()
+        wifiLock?.let { if (it.isHeld) it.release() }
         super.onDestroy()
     }
 }
