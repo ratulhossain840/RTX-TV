@@ -6,6 +6,7 @@ package com.rtx.tv
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
+import android.text.InputType
 import android.speech.RecognizerIntent
 import android.view.HapticFeedbackConstants
 import android.view.View
@@ -106,7 +107,13 @@ class RemoteActivity : AppCompatActivity(), TvListener {
     }
 
     override fun onNeedCode() {
-        val field = EditText(this).apply { hint = "টিভিতে যে কোড দেখছেন" }
+        val field = EditText(this).apply {
+            hint = "টিভিতে যে কোড দেখছেন"
+            // কিবোর্ডের অটো-কারেক্ট বন্ধ
+            inputType = InputType.TYPE_CLASS_TEXT or
+                InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or
+                InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        }
         AlertDialog.Builder(this)
             .setTitle("টিভিতে দেখানো কোডটি লিখুন")
             .setView(field)
