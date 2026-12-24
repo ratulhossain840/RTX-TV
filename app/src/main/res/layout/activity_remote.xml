@@ -17,7 +17,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
+        android:layout_marginBottom="28dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -40,12 +40,14 @@
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="12dp"
                 android:text="RTX TV"
-                android:textSize="30sp" />
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:textSize="32sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="—  Smart TV Remote  —"
+                android:text="—  Smart Tools For You  —"
                 android:textColor="#B8C7FF"
                 android:textSize="12sp" />
         </LinearLayout>
