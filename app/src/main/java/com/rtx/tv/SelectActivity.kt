@@ -13,6 +13,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import kotlin.concurrent.thread
 
 /** প্রথম স্ক্রিন: Vision TV অথবা LG TV বেছে নিয়ে কানেক্ট। */
 class SelectActivity : AppCompatActivity() {
@@ -24,6 +25,10 @@ class SelectActivity : AppCompatActivity() {
         setContentView(R.layout.activity_select)
         findViewById<ViewGroup>(android.R.id.content).getChildAt(0).background =
             SpaceBackdrop(resources.displayMetrics.density)
+
+        // চাবি আগেভাগে তৈরি/পড়ে রাখলে কানেক্ট বাটনে দেরি হয় না
+        val app = applicationContext
+        thread { runCatching { CertStore(app).clientCertificate } }
 
         val prefs = getSharedPreferences("rtx_tv", Context.MODE_PRIVATE)
         val panel = findViewById<View>(R.id.panelConnect)
