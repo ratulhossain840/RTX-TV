@@ -46,19 +46,26 @@ class PairingClient(private val certs: CertStore, private val host: String) : Cl
 
     /** টিভিতে দেখানো ৬ অক্ষরের কোড দিন। */
     fun finish(code: String) {
-        val clean = code.trim()
+        // ফাঁকা জায়গা বাদ, আর অক্ষর O-কে শূন্য ধরা হয়
+        val clean = code.filterNot { it.isWhitespace() }.uppercase().replace('O', '0')
         require(clean.matches(Regex("[0-9a-fA-F]{6}"))) { "৬ অক্ষরের কোড দিন (0-9, A-F)" }
         val s = socket ?: throw IOException("পেয়ারিং শুরু হয়নি")
         val server = certs.serverCertificate(s)
 
         val digest = MessageDigest.getInstance("SHA-256")
-        update(digest, certs.clientCertificate)
+        // টিভিকে আসলে যে সার্টিফিকেট পাঠানো হয়েছে সেটি দিয়েই হিসাব
+        val sent = s.session.localCertificates?.firstOrNull() as? X509Certificate
+            ?: throw IOException("ফোনের সার্টিফিকেট টিভিতে যায়নি")
+        update(digest, sent)
         update(digest, server)
         digest.update(byteArrayOf(
             clean.substring(2, 4).toInt(16).toByte(),
             clean.substring(4, 6).toInt(16).toByte()))
         val hash = digest.digest()
-        require((hash[0].toInt() and 0xFF) == clean.substring(0, 2).toInt(16)) { "কোড ভুল হয়েছে" }
+        val expected = "%02X".format(hash[0].toInt() and 0xFF)
+        require(expected == clean.substring(0, 2)) {
+            "কোড মেলেনি (লিখেছেন $clean, যাচাই $expected)"
+        }
 
         s.soTimeout = 15000
         send(base().setSecret(Secret.newBuilder().setSecret(ByteString.copyFrom(hash))))
