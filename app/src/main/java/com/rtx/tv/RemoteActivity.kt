@@ -10,6 +10,7 @@ import android.text.InputType
 import android.speech.RecognizerIntent
 import android.view.HapticFeedbackConstants
 import android.view.View
+import android.view.WindowManager
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
@@ -31,6 +32,8 @@ class RemoteActivity : AppCompatActivity(), TvListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_remote)
+        // রিমোট খোলা থাকলে স্ক্রিন বন্ধ হবে না, তাই সংযোগ টিকে থাকে
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         status = findViewById(R.id.txtStatus)
         input = findViewById(R.id.editText)
 
