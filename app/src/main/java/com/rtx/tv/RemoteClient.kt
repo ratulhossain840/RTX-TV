@@ -70,7 +70,7 @@ class RemoteClient(
                 // এক-দুবারের ছোট বিচ্ছেদ চুপচাপ জোড়া লাগে
                 failures++
                 if (failures >= 3) onClosed("আবার কানেক্ট হচ্ছে… ($reason)")
-                runCatching { Thread.sleep(if (failures == 1) 200L else 2000L) }
+                runCatching { Thread.sleep(if (failures == 1) 100L else 1500L) }
             }
         }
     }
@@ -121,7 +121,7 @@ class RemoteClient(
         if (keys.all { it != null }) {
             keys.forEach {
                 key(it!!)
-                if (!sender.isShutdown) sender.execute { runCatching { Thread.sleep(30) } }
+                if (!sender.isShutdown) sender.execute { runCatching { Thread.sleep(8) } }
             }
             return
         }
