@@ -15,7 +15,9 @@ import android.os.Bundle
 import android.provider.Settings
 import android.text.InputType
 import android.speech.RecognizerIntent
+import android.text.InputFilter
 import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.EditText
@@ -72,9 +74,47 @@ class RemoteActivity : AppCompatActivity(), TvListener {
         onTap(R.id.btnSettings) { finish() } // অন্য টিভি বেছে নেওয়া
 
         Neon.apply(this)
+        keepTextInside()
+        repeatWhileHeld()
         lockWifi()
 
         tv.connect()
+    }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        (findViewById<View>(R.id.rootRemote)?.background as? SpaceBackdrop)?.rest()
+        return super.dispatchTouchEvent(event)
+    }
+
+    /** লম্বা লেখা বক্সের ভেতরেই পাশে সরে। */
+    private fun keepTextInside() {
+        val side = (58 * resources.displayMetrics.density).toInt()
+        input.setPadding(side, 0, side, 0)
+        input.setSingleLine(true)
+        input.setHorizontallyScrolling(true)
+        input.filters = arrayOf<InputFilter>(InputFilter.LengthFilter(200))
+    }
+
+    /** তীর আর ভলিউম চেপে ধরে রাখলে বারবার কাজ করে। */
+    private fun repeatWhileHeld() {
+        mapOf(
+            R.id.btnUp to Btn.UP, R.id.btnDown to Btn.DOWN,
+            R.id.btnLeft to Btn.LEFT, R.id.btnRight to Btn.RIGHT,
+            R.id.btnVolUp to Btn.VOL_UP, R.id.btnVolDown to Btn.VOL_DOWN
+        ).forEach { (id, button) ->
+            val view = findViewById<View>(id)
+            view.setOnLongClickListener {
+                val again = object : Runnable {
+                    override fun run() {
+                        if (!view.isPressed) return
+                        tv.press(button)
+                        view.postDelayed(this, 140)
+                    }
+                }
+                again.run()
+                true
+            }
+        }
     }
 
     private fun onTap(id: Int, action: () -> Unit) {
@@ -155,9 +195,9 @@ class RemoteActivity : AppCompatActivity(), TvListener {
         status.text = "✅ কানেক্ট হয়েছে"
         status.setTextColor(Color.parseColor("#00FF88"))
         pulse?.cancel()
-        pulse = ObjectAnimator.ofFloat(status, View.ALPHA, 1f, 0.45f).apply {
+        pulse = ObjectAnimator.ofFloat(status, View.ALPHA, 1f, 0.6f).apply {
             duration = 900
-            repeatCount = ValueAnimator.INFINITE
+            repeatCount = 3 // অল্প কয়েকবার, যাতে ফোন ভারী না হয়
             repeatMode = ValueAnimator.REVERSE
             start()
         }
