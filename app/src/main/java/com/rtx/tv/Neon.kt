@@ -15,9 +15,9 @@ import androidx.core.graphics.PathParser
 
 /** নিয়ন থিম: ব্যাকগ্রাউন্ড, 3D গ্লাস বাটন আর আইকন। */
 object Neon {
-    private const val CYAN = 0xFF00D9FF.toInt()
-    private const val PURPLE = 0xFFA93BFF.toInt()
-    private const val BLUE = 0xFF2F6BFF.toInt()
+    private const val CYAN = 0xFF00E5FF.toInt()
+    private const val PURPLE = 0xFF7B2FFF.toInt()
+    private const val BLUE = 0xFF006BFF.toInt()
     private const val WHITE = Color.WHITE
 
     private const val POWER = "M13,3h-2v10h2V3zM17.83,5.17l-1.42,1.42C17.99,7.86 19,9.81 19,12c0,3.87 -3.13,7 -7,7s-7,-3.13 -7,-7c0,-2.19 1.01,-4.14 2.58,-5.42L6.17,5.17C4.23,6.82 3,9.26 3,12c0,4.97 4.03,9 9,9s9,-4.03 9,-9c0,-2.74 -1.23,-5.18 -3.17,-6.83z"
@@ -36,14 +36,15 @@ object Neon {
     private const val KEYBOARD = "M4,5h16c1.1,0 2,0.9 2,2v10c0,1.1 -0.9,2 -2,2H4c-1.1,0 -2,-0.9 -2,-2V7c0,-1.1 0.9,-2 2,-2zM5,8v2h2V8zM9,8v2h2V8zM13,8v2h2V8zM17,8v2h2V8zM5,11v2h2v-2zM9,11v2h2v-2zM13,11v2h2v-2zM17,11v2h2v-2zM8,15v2h8v-2z"
     private const val YOUTUBE = "M21.6,7.2c-0.2,-0.9 -0.9,-1.6 -1.8,-1.8C18.2,5 12,5 12,5s-6.2,0 -7.8,0.4c-0.9,0.2 -1.6,0.9 -1.8,1.8C2,8.8 2,12 2,12s0,3.2 0.4,4.8c0.2,0.9 0.9,1.6 1.8,1.8C5.8,19 12,19 12,19s6.2,0 7.8,-0.4c0.9,-0.2 1.6,-0.9 1.8,-1.8C22,15.2 22,12 22,12s0,-3.2 -0.4,-4.8zM10,15V9l5.2,3z"
     private const val CROWN = "M5,16L3,5l5.5,5L12,4l3.5,6L21,5l-2,11zM5,18h14v2H5z"
-    private const val SWAP = "M6.99,11L3,15l3.99,4v-3H14v-2H6.99v-3zM21,9l-3.99,-4v3H10v2h7.01v3L21,9z"
+    private const val ROCKET = "M12,2c3,2 4.5,5 4.5,9l-1.5,5h-6l-1.5,-5c0,-4 1.5,-7 4.5,-9zM12,7.5a2,2 0 1,0 0.1,0zM7,12l-3,4v3l4,-3zM17,12l3,4v3l-4,-3zM10,17h4l-2,5z"
+    private const val GEAR = "M19.14,12.94c0.04,-0.3 0.06,-0.61 0.06,-0.94s-0.02,-0.64 -0.07,-0.94l2.03,-1.58c0.18,-0.14 0.23,-0.41 0.12,-0.61l-1.92,-3.32c-0.12,-0.22 -0.37,-0.29 -0.59,-0.22l-2.39,0.96c-0.5,-0.38 -1.03,-0.7 -1.62,-0.94L14.4,2.81c-0.04,-0.24 -0.24,-0.41 -0.48,-0.41h-3.84c-0.24,0 -0.43,0.17 -0.47,0.41L9.25,5.35C8.66,5.59 8.12,5.92 7.63,6.29L5.24,5.33c-0.22,-0.08 -0.47,0 -0.59,0.22L2.74,8.87C2.62,9.08 2.66,9.34 2.86,9.48l2.03,1.58C4.84,11.36 4.8,11.69 4.8,12s0.02,0.64 0.07,0.94l-2.03,1.58c-0.18,0.14 -0.23,0.41 -0.12,0.61l1.92,3.32c0.12,0.22 0.37,0.29 0.59,0.22l2.39,-0.96c0.5,0.38 1.03,0.7 1.62,0.94l0.36,2.54c0.05,0.24 0.24,0.41 0.48,0.41h3.84c0.24,0 0.44,-0.17 0.47,-0.41l0.36,-2.54c0.59,-0.24 1.13,-0.56 1.62,-0.94l2.39,0.96c0.22,0.08 0.47,0 0.59,-0.22l1.92,-3.32c0.12,-0.22 0.07,-0.47 -0.12,-0.61zM12,15.6c-1.98,0 -3.6,-1.62 -3.6,-3.6s1.62,-3.6 3.6,-3.6s3.6,1.62 3.6,3.6s-1.62,3.6 -3.6,3.6z"
 
     fun apply(activity: Activity) {
         val d = activity.resources.displayMetrics.density
-        activity.findViewById<android.view.View>(R.id.rootRemote).background = Backdrop(d)
+        activity.findViewById<android.view.View>(R.id.rootRemote).background = SpaceBackdrop(d)
 
         fun button(id: Int, icon: String?, label: String, a: Int = CYAN, b: Int = BLUE,
-                   tint: Int = WHITE, fill: Int = 0xFF0B1650.toInt()) {
+                   tint: Int = WHITE, fill: Int = 0xD90A1550.toInt()) {
             val view = activity.findViewById<TextView>(id)
             view.background = GlassButton(d, a, b, fill)
             view.setShadowLayer(8f, 0f, 2f, 0xAA000000.toInt())
@@ -80,20 +81,27 @@ object Neon {
         button(R.id.btnSend, KEYBOARD, "টিভিতে লিখুন", CYAN, BLUE)
         button(R.id.btnYoutube, YOUTUBE, "YouTube সার্চ", BLUE, PURPLE, 0xFFFF2B2B.toInt())
 
-        activity.findViewById<TextView>(R.id.editText).background =
-            GlassButton(d, PURPLE, CYAN, 0xFF0B1650.toInt())
-        activity.findViewById<ImageView>(R.id.imgCrown)
-            .setImageDrawable(Icon(CROWN, 0xFFFFC233.toInt()))
-        val swap = activity.findViewById<ImageView>(R.id.btnSettings)
-        swap.background = GlassButton(d, CYAN, BLUE, 0xFF0B1650.toInt())
-        swap.setImageDrawable(Icon(SWAP, WHITE))
+        val field = activity.findViewById<TextView>(R.id.editText)
+        field.background = GlassButton(d, PURPLE, CYAN, 0xE60A1550.toInt(), true)
+        val hint = SpannableString("i  এখানে লিখুন…")
+        hint.setSpan(IconSpan(ROCKET, (24 * d).toInt(), WHITE), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        field.hint = hint
+        field.setHintTextColor(CYAN)
+
+        val crown = activity.findViewById<ImageView>(R.id.imgCrown)
+        crown.background = GlassButton(d, CYAN, BLUE, 0xD90A1550.toInt())
+        crown.setImageDrawable(Icon(CROWN, 0xFFFFC233.toInt()))
+        val gear = activity.findViewById<ImageView>(R.id.btnSettings)
+        gear.background = GlassButton(d, CYAN, BLUE, 0xD90A1550.toInt())
+        gear.setImageDrawable(Icon(GEAR, WHITE))
 
         activity.findViewById<TextView>(R.id.txtTitle).apply {
-            val title = SpannableString("RTX TV")
-            title.setSpan(android.text.style.ForegroundColorSpan(CYAN), 0, 3, 0)
+            val title = SpannableString("RTX\nCONTROL")
+            title.setSpan(android.text.style.ForegroundColorSpan(CYAN), 4, title.length, 0)
+            title.setSpan(android.text.style.RelativeSizeSpan(0.65f), 4, title.length, 0)
             text = title
             typeface = Typeface.create("sans-serif-black", Typeface.ITALIC)
-            setShadowLayer(24f, 0f, 0f, PURPLE)
+            setShadowLayer(24f, 0f, 0f, BLUE)
         }
     }
 
@@ -148,7 +156,23 @@ object Neon {
     }
 
     private class GlassButton(private val d: Float, private val a: Int, private val b: Int,
-                              private val fill: Int) : Base() {
+                              private val fill: Int,
+                              private val arrows: Boolean = false) : Base() {
+        private val shape = Path()
+
+        private fun outline(r: RectF, cut: Float) {
+            shape.reset()
+            shape.moveTo(r.left + cut, r.top)
+            shape.lineTo(r.right - cut, r.top)
+            shape.quadTo(r.right, r.top, r.right, r.top + cut)
+            shape.lineTo(r.right, r.bottom - cut)
+            shape.quadTo(r.right, r.bottom, r.right - cut, r.bottom)
+            shape.lineTo(r.left + cut, r.bottom)
+            shape.quadTo(r.left, r.bottom, r.left, r.bottom - cut)
+            shape.lineTo(r.left, r.top + cut)
+            shape.quadTo(r.left, r.top, r.left + cut, r.top)
+            shape.close()
+        }
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         private var pressed = false
 
@@ -164,6 +188,7 @@ object Neon {
         override fun draw(canvas: Canvas) {
             val r = RectF(bounds).apply { inset(4 * d, 4 * d) }
             val radius = 18 * d
+            outline(r, 14 * d)
             val edge = LinearGradient(r.left, r.top, r.right, r.bottom, a, b, Shader.TileMode.CLAMP)
 
             // বাইরের নিয়ন আভা
@@ -172,7 +197,7 @@ object Neon {
             for (i in 3 downTo 1) {
                 paint.strokeWidth = i * (if (pressed) 3.4f else 2.4f) * d
                 paint.alpha = if (pressed) 80 else 40
-                canvas.drawRoundRect(r, radius, radius, paint)
+                canvas.drawPath(shape, paint)
             }
             // বাটনের গা
             paint.style = Paint.Style.FILL
@@ -180,7 +205,7 @@ object Neon {
             val top = if (pressed) a else fill
             paint.shader = LinearGradient(0f, r.top, 0f, r.bottom, top, 0xFF050A2A.toInt(),
                 Shader.TileMode.CLAMP)
-            canvas.drawRoundRect(r, radius, radius, paint)
+            canvas.drawPath(shape, paint)
             // কাঁচের চকচকে ভাব
             val shine = RectF(r.left + 5 * d, r.top + 3 * d, r.right - 5 * d, r.centerY() - 2 * d)
             paint.shader = LinearGradient(0f, shine.top, 0f, shine.bottom, 0x50FFFFFF,
@@ -190,55 +215,19 @@ object Neon {
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = 1.6f * d
             paint.shader = edge
-            canvas.drawRoundRect(r, radius, radius, paint)
+            canvas.drawPath(shape, paint)
             paint.shader = null
-        }
-    }
-
-    private class Backdrop(private val d: Float) : Base() {
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        override fun draw(canvas: Canvas) {
-            val w = bounds.width().toFloat()
-            val h = bounds.height().toFloat()
-            paint.style = Paint.Style.FILL
-            paint.alpha = 255
-            paint.shader = LinearGradient(0f, 0f, w, h,
-                intArrayOf(0xFF07103A.toInt(), 0xFF02030F.toInt(), 0xFF12062E.toInt()),
-                null, Shader.TileMode.CLAMP)
-            canvas.drawRect(0f, 0f, w, h, paint)
-            paint.shader = null
-
-            // পাশের ডট নকশা
-            paint.color = 0x407B4DFF
-            var y = h * 0.18f
-            while (y < h * 0.75f) {
-                var x = 4 * d
-                while (x < 40 * d) {
-                    canvas.drawCircle(x, y, 1.2f * d, paint)
-                    canvas.drawCircle(w - x, y + 6 * d, 1.2f * d, paint)
-                    x += 9 * d
+            if (arrows) {
+                paint.strokeWidth = 2.4f * d
+                for (i in 0..2) {
+                    paint.color = if (i == 1) CYAN else PURPLE
+                    val x = (18 + i * 10) * d
+                    val y = r.centerY()
+                    canvas.drawLine(r.left + x + 6 * d, y - 8 * d, r.left + x, y, paint)
+                    canvas.drawLine(r.left + x, y, r.left + x + 6 * d, y + 8 * d, paint)
+                    canvas.drawLine(r.right - x - 6 * d, y - 8 * d, r.right - x, y, paint)
+                    canvas.drawLine(r.right - x, y, r.right - x - 6 * d, y + 8 * d, paint)
                 }
-                y += 11 * d
-            }
-
-            // নিয়ন ঢেউ
-            paint.style = Paint.Style.STROKE
-            wave(canvas, w, h * 0.20f, h * 0.36f, PURPLE)
-            wave(canvas, w, h * 0.34f, h * 0.22f, CYAN)
-            wave(canvas, w, h * 0.94f, h * 0.86f, CYAN)
-            wave(canvas, w, h * 0.98f, h * 0.90f, PURPLE)
-        }
-
-        private fun wave(canvas: Canvas, w: Float, from: Float, to: Float, color: Int) {
-            val path = Path().apply {
-                moveTo(0f, from)
-                cubicTo(w * 0.35f, from + 90 * d, w * 0.65f, to - 90 * d, w, to)
-            }
-            paint.color = color
-            for ((width, alpha) in listOf(16f to 18, 7f to 40, 1.5f to 190)) {
-                paint.strokeWidth = width * d
-                paint.alpha = alpha
-                canvas.drawPath(path, paint)
             }
         }
     }
