@@ -11,13 +11,18 @@ import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder
 import java.io.File
 import java.math.BigInteger
 import java.net.InetSocketAddress
+import java.net.Socket
+import java.security.Principal
 import java.security.KeyPairGenerator
 import java.security.KeyStore
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.security.cert.X509Certificate
 import java.util.Date
+import javax.net.ssl.KeyManager
 import javax.net.ssl.KeyManagerFactory
+import javax.net.ssl.X509ExtendedKeyManager
+import javax.net.ssl.X509KeyManager
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.X509TrustManager
@@ -65,7 +70,17 @@ class CertStore(context: Context) {
             override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
         }
         val ssl = SSLContext.getInstance("TLS")
-        ssl.init(kmf.keyManagers, arrayOf(trust), SecureRandom())
+        // টিভি যাই চাক, ফোনের সার্টিফিকেটটি যেন সবসময় পাঠানো হয়
+        val own = kmf.keyManagers.filterIsInstance<X509KeyManager>().first()
+        val always = object : X509ExtendedKeyManager() {
+            override fun chooseClientAlias(types: Array<out String>?, issuers: Array<out Principal>?, socket: Socket?) = ALIAS
+            override fun chooseServerAlias(type: String?, issuers: Array<out Principal>?, socket: Socket?): String? = null
+            override fun getClientAliases(type: String?, issuers: Array<out Principal>?) = arrayOf(ALIAS)
+            override fun getServerAliases(type: String?, issuers: Array<out Principal>?): Array<String>? = null
+            override fun getCertificateChain(alias: String?) = own.getCertificateChain(ALIAS)
+            override fun getPrivateKey(alias: String?) = own.getPrivateKey(ALIAS)
+        }
+        ssl.init(arrayOf<KeyManager>(always), arrayOf(trust), SecureRandom())
         val socket = ssl.socketFactory.createSocket() as SSLSocket
         try {
             socket.connect(InetSocketAddress(host, port), 5000)
