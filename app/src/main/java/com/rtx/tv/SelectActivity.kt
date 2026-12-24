@@ -16,6 +16,7 @@ import androidx.appcompat.app.AppCompatActivity
 /** প্রথম স্ক্রিন: Vision TV অথবা LG TV বেছে নিয়ে কানেক্ট। */
 class SelectActivity : AppCompatActivity() {
     private var isLg = false
+    private var searchId = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -29,6 +30,43 @@ class SelectActivity : AppCompatActivity() {
         val ip = findViewById<EditText>(R.id.editIp)
         val find = findViewById<TextView>(R.id.btnFind)
 
+        fun connectTo(host: String) {
+            prefs.edit().putString(key(), host).apply()
+            startActivity(Intent(this, RemoteActivity::class.java)
+                .putExtra("lg", isLg)
+                .putExtra("host", host))
+        }
+
+        // টিভি নিজে খুঁজে IP বসায়; connectAfter হলে সাথে সাথে কানেক্টও করে
+        fun search(connectAfter: Boolean) {
+            val id = ++searchId
+            find.text = "টিভি খোঁজা হচ্ছে…"
+            Discovery(applicationContext).find(isLg) { list ->
+                if (id != searchId || isFinishing || isDestroyed) return@find
+                find.text = "আবার খুঁজুন"
+                fun choose(host: String) {
+                    ip.setText(host)
+                    prefs.edit().putString(key(), host).apply()
+                    if (connectAfter) connectTo(host)
+                }
+                val saved = ip.text.toString().trim()
+                when {
+                    list.isEmpty() -> {
+                        toast("টিভি পাওয়া যায়নি। ফোন ও টিভি একই WiFi-তে আছে কি দেখুন")
+                        if (connectAfter && saved.isNotEmpty()) connectTo(saved)
+                    }
+                    list.size == 1 -> choose(list[0].host)
+                    list.any { it.host == saved } -> choose(saved)
+                    else -> AlertDialog.Builder(this)
+                        .setTitle("টিভি বেছে নিন")
+                        .setItems(list.map { "${it.name}\n${it.host}" }.toTypedArray()) { _, index ->
+                            choose(list[index].host)
+                        }
+                        .show()
+                }
+            }
+        }
+
         fun select(lgChosen: Boolean) {
             isLg = lgChosen
             vision.isSelected = !lgChosen
@@ -36,40 +74,22 @@ class SelectActivity : AppCompatActivity() {
             title.text = if (lgChosen) "LG TV (webOS)" else "Vision TV (Google TV)"
             ip.setText(prefs.getString(key(), ""))
             panel.visibility = View.VISIBLE
+            search(false)
         }
         vision.setOnClickListener { select(false) }
         lg.setOnClickListener { select(true) }
-
         find.setOnClickListener {
-            val searchingLg = isLg
-            find.isEnabled = false
-            find.text = "খোঁজা হচ্ছে…"
-            Discovery(this).find(searchingLg) { list ->
-                find.isEnabled = true
-                find.text = "টিভি খুঁজুন"
-                if (isFinishing || searchingLg != isLg) return@find
-                if (list.isEmpty()) {
-                    toast("টিভি পাওয়া যায়নি। টিভির IP নিজে লিখুন")
-                } else {
-                    val names = list.map { "${it.name}\n${it.host}" }.toTypedArray()
-                    AlertDialog.Builder(this)
-                        .setTitle("টিভি বেছে নিন")
-                        .setItems(names) { _, index -> ip.setText(list[index].host) }
-                        .show()
-                }
-            }
+            ip.setText("")
+            search(false)
         }
 
         findViewById<View>(R.id.btnConnect).setOnClickListener {
             val host = ip.text.toString().trim()
-            if (host.isEmpty()) {
-                toast("আগে টিভি খুঁজুন বা IP লিখুন")
-                return@setOnClickListener
+            if (host.isEmpty()) search(true) else {
+                searchId++
+                find.text = "আবার খুঁজুন"
+                connectTo(host)
             }
-            prefs.edit().putString(key(), host).apply()
-            startActivity(Intent(this, RemoteActivity::class.java)
-                .putExtra("lg", isLg)
-                .putExtra("host", host))
         }
     }
 
