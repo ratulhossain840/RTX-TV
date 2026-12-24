@@ -11,8 +11,15 @@ import android.os.Handler
 import android.os.Looper
 import java.net.DatagramPacket
 import java.net.DatagramSocket
+import java.net.Inet4Address
 import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.NetworkInterface
+import java.net.Socket
 import java.net.SocketTimeoutException
+import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
 /** একই Wi-Fi-তে থাকা টিভি খুঁজে বের করে। */
@@ -21,9 +28,52 @@ class Discovery(private val context: Context) {
 
     private val main = Handler(Looper.getMainLooper())
 
+    /** দুইভাবে একসাথে খোঁজে: নেটওয়ার্ক ঘোষণা (mDNS/SSDP) এবং প্রতিটি IP-র পোর্ট পরীক্ষা। */
     fun find(isLg: Boolean, onDone: (List<Tv>) -> Unit) {
-        if (isLg) findLg(onDone) else findGoogle(onDone)
+        var delivered = false
+        fun deliver(list: List<Tv>) {
+            if (delivered) return
+            delivered = true
+            onDone(list)
+        }
+        if (isLg) findLg { deliver(it) } else findGoogle { deliver(it) }
+        scan(isLg) { if (it.isNotEmpty()) deliver(it) }
     }
+
+    /** router multicast আটকালেও এই পদ্ধতি কাজ করে। */
+    private fun scan(isLg: Boolean, onDone: (List<Tv>) -> Unit) {
+        thread {
+            val ports = if (isLg) intArrayOf(3001, 3000) else intArrayOf(6466)
+            val found = ConcurrentLinkedQueue<String>()
+            val pool = Executors.newFixedThreadPool(48)
+            for (own in localAddresses()) {
+                val prefix = own.substringBeforeLast('.')
+                for (last in 1..254) {
+                    val ip = "$prefix.$last"
+                    if (ip == own) continue
+                    pool.execute { if (ports.any { isOpen(ip, it) }) found.add(ip) }
+                }
+            }
+            pool.shutdown()
+            pool.awaitTermination(15, TimeUnit.SECONDS)
+            val name = if (isLg) "LG webOS TV" else "Google TV"
+            val list = found.distinct().map { Tv(name, it) }
+            main.post { onDone(list) }
+        }
+    }
+
+    /** ফোনের WiFi বা hotspot-এর IP (মোবাইল ডেটার IP বাদ)। */
+    private fun localAddresses(): List<String> = runCatching {
+        NetworkInterface.getNetworkInterfaces().toList()
+            .filter { it.isUp && (it.name.contains("wlan") || it.name.startsWith("ap")) }
+            .flatMap { it.inetAddresses.toList() }
+            .filter { it is Inet4Address && it.isSiteLocalAddress }
+            .mapNotNull { it.hostAddress }
+    }.getOrDefault(emptyList())
+
+    private fun isOpen(ip: String, port: Int): Boolean = runCatching {
+        Socket().use { it.connect(InetSocketAddress(ip, port), 700) }
+    }.isSuccess
 
     private fun findGoogle(onDone: (List<Tv>) -> Unit) {
         val nsd = context.getSystemService(Context.NSD_SERVICE) as NsdManager
