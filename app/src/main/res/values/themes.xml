@@ -1,0 +1,21 @@
+<!--
+  File: themes.xml
+  Path: RTX-TV/app/src/main/res/values/themes.xml
+-->
+<resources>
+    <color name="bg_dark">#02040D</color>
+    <color name="neon_blue">#00D5FF</color>
+    <color name="neon_soft">#7DEBFF</color>
+    <color name="glass">#2600A6FF</color>
+    <color name="glass_edge">#8000D5FF</color>
+    <color name="text_main">#FFFFFF</color>
+
+    <style name="Theme.RtxTv" parent="Theme.AppCompat.NoActionBar">
+        <item name="colorPrimary">@color/neon_blue</item>
+        <item name="colorAccent">@color/neon_blue</item>
+        <item name="android:windowBackground">@color/bg_dark</item>
+        <item name="android:statusBarColor">@color/bg_dark</item>
+        <item name="android:navigationBarColor">@color/bg_dark</item>
+        <item name="android:textColor">@color/text_main</item>
+    </style>
+</resources>
